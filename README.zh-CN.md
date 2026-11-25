@@ -1,4 +1,4 @@
-# flare-notify-rules
+# flare-im-notify-rules
 
 [English](README.md)
 

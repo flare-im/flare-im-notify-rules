@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Gate replay vectors for flare-notify-rules. See README section 'Vectors' for the replay rules.",
+  "note": "Gate replay vectors for flare-im-notify-rules. See README section 'Vectors' for the replay rules.",
   "scenarios": [
     {
       "name": "first_message_rings",

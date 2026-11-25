@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "note": "Decision vectors for flare-notify-rules. Weekday 0 is Monday; minute_of_day is device local time.",
+  "note": "Decision vectors for flare-im-notify-rules. Weekday 0 is Monday; minute_of_day is device local time.",
   "cases": [
     {
       "name": "none_class_drops",
