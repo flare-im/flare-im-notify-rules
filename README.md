@@ -176,7 +176,7 @@ Inputs (cases, scenarios, config, events) are written by hand; expected outputs 
 this crate. After changing the rules, or after adding a case or scenario, run
 
 ```sh
-FLARE_NOTIFY_RULES_WRITE_VECTORS=1 cargo test --test vectors
+FLARE_IM_NOTIFY_RULES_WRITE_VECTORS=1 cargo test --test vectors
 ```
 
 and review the diff. Only each case's and scenario's `expect` is rewritten; the layout (key order,

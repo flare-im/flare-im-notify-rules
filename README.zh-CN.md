@@ -168,7 +168,7 @@ pub fn mentions_already(text: &str) -> bool;
 输入（决策用例、场景、参数、事件）是手写的；期望输出由本 crate 生成。改了规则、或加了用例与场景之后，运行
 
 ```sh
-FLARE_NOTIFY_RULES_WRITE_VECTORS=1 cargo test --test vectors
+FLARE_IM_NOTIFY_RULES_WRITE_VECTORS=1 cargo test --test vectors
 ```
 
 再看 diff。只有每个用例与场景的 `expect` 被重写；排版（键序、短对象一行）保持不变，规则没变时文件逐字不变。

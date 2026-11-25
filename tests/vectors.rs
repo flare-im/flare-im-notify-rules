@@ -1,4 +1,4 @@
-//! 回放 `tests/vectors/` 下的向量；设置 `FLARE_NOTIFY_RULES_WRITE_VECTORS=1` 时改为回写。
+//! 回放 `tests/vectors/` 下的向量；设置 `FLARE_IM_NOTIFY_RULES_WRITE_VECTORS=1` 时改为回写。
 //!
 //! 服务端闸门与引擎提示中心用同样的回放规则（见 README「Vectors」一节）核对各自的接线：
 //! 这里核对的是规则本身，那边核对的是状态读写、到期队列与修正指令有没有接错。
@@ -20,7 +20,7 @@ use flare_im_notify_rules::{
 use serde_json::{Map, Value, json};
 
 /// 回写开关。只认 `1`，避免随手设的值误触发重写。
-const WRITE_ENV: &str = "FLARE_NOTIFY_RULES_WRITE_VECTORS";
+const WRITE_ENV: &str = "FLARE_IM_NOTIFY_RULES_WRITE_VECTORS";
 
 /// 汇总里没写窗口时用的窗口长度。
 const DEFAULT_RING_WINDOW_MS: i64 = 60_000;
