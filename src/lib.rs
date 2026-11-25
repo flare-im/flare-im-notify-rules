@@ -21,7 +21,7 @@
 //! 规则本身不分配内存；只有 [`text`] 里拼数字的两个函数用到 `alloc`。
 //!
 //! ```
-//! use flare_notify_rules::{
+//! use flare_im_notify_rules::{
 //!     AlertClass, ConversationKind, ConversationTag, DecideInput, DeviceState, Gate, GateInput,
 //!     SlotAction, SlotState, decide,
 //! };

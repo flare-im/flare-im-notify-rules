@@ -15,7 +15,7 @@ Feature `serde` adds serde derives to the persisted state.
 ## Two steps
 
 ```rust
-use flare_notify_rules::*;
+use flare_im_notify_rules::*;
 
 // 1. Preferences: drop, quiet, candidate, delay or badge only.
 let decision = decide(&DecideInput {
@@ -56,7 +56,7 @@ if let Some(tier) = decision.tier() {
 
 ## Notification text
 
-`flare_notify_rules::text` holds the fallback strings once, so a notification reads the same whether
+`flare_im_notify_rules::text` holds the fallback strings once, so a notification reads the same whether
 the push worker rendered it or the engine did.
 
 ```rust

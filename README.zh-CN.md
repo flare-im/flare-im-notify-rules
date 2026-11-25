@@ -12,7 +12,7 @@ Flare IM 提示规则的唯一实现：一条消息对一台设备，是响铃�
 ## 两步
 
 ```rust
-use flare_notify_rules::*;
+use flare_im_notify_rules::*;
 
 // 1. 偏好：不提示、静默、候选、延迟或只更新角标。
 let decision = decide(&DecideInput {
@@ -53,7 +53,7 @@ if let Some(tier) = decision.tier() {
 
 ## 通知文案
 
-`flare_notify_rules::text` 把兜底文案只写一次：同一条通知不论由推送 worker 还是引擎渲染，说法都一样。
+`flare_im_notify_rules::text` 把兜底文案只写一次：同一条通知不论由推送 worker 还是引擎渲染，说法都一样。
 
 ```rust
 pub enum Lang { Zh, En }                                    // 默认 Zh

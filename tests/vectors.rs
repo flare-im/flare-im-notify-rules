@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use flare_notify_rules::{
+use flare_im_notify_rules::{
     Admitted, AlertClass, ConversationKind, ConversationPrefs, ConversationTag, DecideInput,
     Decision, DeviceState, DueAction, Gate, GateConfig, GateInput, Ladder, Mentioned, MinuteOfWeek,
     MultiDevicePolicy, PreviewMode, QuietHours, ReadOutcome, SlotAction, SlotState, Tier,
