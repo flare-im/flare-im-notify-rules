@@ -48,10 +48,10 @@ if let Some(tier) = decision.tier() {
 | `Gate::on_read(now_ms, &mut SlotState, &DeviceState) -> ReadOutcome` | The conversation was read anywhere: closes the slot; `clear` says whether this device needs a clear correction, `cancel_tail` whether a scheduled tail can be removed. |
 | `Gate::on_active(&mut DeviceState)` | The device is `Active` again: all its slots become stale, digest mode ends. |
 | `fail_open(Tier) -> SlotAction` | State unreadable or not writable: treat the message as a conversation's first (rings unless the tier is Quiet). |
-| `GateConfig` / `GateConfig::validate` | Parameters (below); validate tenant overrides before use. |
+| `GateConfig` / `GateConfig::validate` | Parameters (below); validate app overrides before use. |
 | `SlotState`, `DeviceState` | Persisted state, `encode() -> [u8; N]`, `decode(&[u8])`, public `version`. |
 | `MinuteOfWeek` | Device local time (Monday 00:00 = 0) from `from_utc_ms(utc_ms, offset_minutes)` or `from_local_ms`. |
-| `PreviewMode::strictest` | Combine the user's preview with a tenant's forced `Hidden`. |
+| `PreviewMode::strictest` | Combine the user's preview with an app's forced `Hidden`. |
 | `text::*` | Notification strings shared by the push worker and the engine (below). |
 
 ## Notification text
