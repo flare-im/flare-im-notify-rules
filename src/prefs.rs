@@ -142,7 +142,7 @@ pub enum MultiDevicePolicy {
 }
 
 /// 用户级通知设置。默认值即设置查询失败时的放行取值：无勿扰时段、完整预览、多端延迟。
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct UserPrefs {
     /// 勿扰时段；`None` 表示没有设置。
     pub quiet_hours: Option<QuietHours>,
@@ -150,6 +150,22 @@ pub struct UserPrefs {
     pub preview: PreviewMode,
     /// 多端策略。
     pub multi_device: MultiDevicePolicy,
+    /// 允许有声提醒使用系统默认声音。
+    pub sound: bool,
+    /// 允许有声等级的提醒振动，与声音开关独立。
+    pub vibration: bool,
+}
+
+impl Default for UserPrefs {
+    fn default() -> Self {
+        Self {
+            quiet_hours: None,
+            preview: PreviewMode::default(),
+            multi_device: MultiDevicePolicy::default(),
+            sound: true,
+            vibration: true,
+        }
+    }
 }
 
 impl UserPrefs {
@@ -264,6 +280,7 @@ mod tests {
         assert_eq!(user.quiet_hours, None);
         assert_eq!(user.preview, PreviewMode::Full);
         assert_eq!(user.multi_device, MultiDevicePolicy::Delay);
+        assert!(user.sound && user.vibration);
         let conversation = ConversationPrefs::default();
         assert!(!conversation.muted && !conversation.mention_only);
         assert_eq!(AlertClass::default(), AlertClass::Normal);

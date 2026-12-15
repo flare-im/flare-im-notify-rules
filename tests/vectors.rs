@@ -219,6 +219,7 @@ fn decide_input(value: &Value) -> DecideInput {
             quiet_hours,
             preview,
             multi_device,
+            ..UserPrefs::default()
         },
         local_time,
         other_device_attentive: bool_of(value, "other_device_attentive"),
