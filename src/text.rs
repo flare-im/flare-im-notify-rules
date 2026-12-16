@@ -1,4 +1,4 @@
-//! 通知文案：通用标题与正文、按内容类型的占位、只显示发送者时的正文、撤回、点名标记、
+//! 通知文案：通用标题与正文、按内容类型的占位、只显示发送者时的正文、发送者前缀、撤回、点名标记、
 //! 条数前缀与摘要。
 //!
 //! 推送服务端的兜底文案与引擎自己出的通知用同一套字符串，所以放在规则 crate 里只写一次：
@@ -160,6 +160,14 @@ pub fn digest_text(lang: Lang, conversations: u32, messages: u32) -> String {
     }
 }
 
+/// 多人会话里由通知方按内容渲染的正文，前面带发送者：`小明: [图片]`。
+///
+/// 业务只给标题（会话名）、正文留空时用它：标题说是哪个会话，正文说是谁、说了什么。
+/// 两种语言同一写法；`body` 是已按语言取好的内容摘要或占位。
+pub fn sender_line(sender: &str, body: &str) -> String {
+    alloc::format!("{sender}: {body}")
+}
+
 /// 文字里已经有「被点名」的说法，再加点名标记就重复了。
 pub fn mentions_already(text: &str) -> bool {
     MENTIONED_MARKS.iter().any(|mark| text.contains(mark))
@@ -245,6 +253,19 @@ mod tests {
         assert!(mentions_already("Ann [Mentioned] in Team"));
         assert!(!mentions_already("小明: @张三 开会"));
         assert!(!mentions_already(""));
+    }
+
+    #[test]
+    fn a_title_only_push_names_the_sender_before_the_summary() {
+        assert_eq!(sender_line("小明", "明天见"), "小明: 明天见");
+        assert_eq!(
+            sender_line("Ann", phrase(Lang::En, Phrase::Image)),
+            "Ann: [Image]"
+        );
+        assert_eq!(
+            sender_line("小明", phrase(Lang::Zh, Phrase::Voice)),
+            "小明: [语音]"
+        );
     }
 
     #[test]
