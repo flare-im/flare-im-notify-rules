@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "note": "Badge weight vectors: what one conversation adds to the app icon badge (archived 0; muted or mention-only: unread mentions; otherwise every unread). Hand-written expectations, not generated. The server gate and the engine unread total replay them and must agree; the rules-side badge_weight lands in B4.",
+  "cases": [
+    {
+      "name": "plain_conversation_counts_every_unread",
+      "input": {"archived": false, "muted": false, "mention_only": false, "unread": 3, "mentions": 0},
+      "expect": {"weight": 3}
+    },
+    {
+      "name": "plain_conversation_counts_mentions_once",
+      "input": {"archived": false, "muted": false, "mention_only": false, "unread": 3, "mentions": 1},
+      "expect": {"weight": 3}
+    },
+    {
+      "name": "read_conversation_counts_nothing",
+      "input": {"archived": false, "muted": false, "mention_only": false, "unread": 0, "mentions": 0},
+      "expect": {"weight": 0}
+    },
+    {
+      "name": "archived_counts_nothing",
+      "input": {"archived": true, "muted": false, "mention_only": false, "unread": 3, "mentions": 1},
+      "expect": {"weight": 0}
+    },
+    {
+      "name": "muted_without_mentions_counts_nothing",
+      "input": {"archived": false, "muted": true, "mention_only": false, "unread": 4, "mentions": 0},
+      "expect": {"weight": 0}
+    },
+    {
+      "name": "muted_counts_its_unread_mentions",
+      "input": {"archived": false, "muted": true, "mention_only": false, "unread": 4, "mentions": 2},
+      "expect": {"weight": 2}
+    },
+    {
+      "name": "mention_only_without_mentions_counts_nothing",
+      "input": {"archived": false, "muted": false, "mention_only": true, "unread": 5, "mentions": 0},
+      "expect": {"weight": 0}
+    },
+    {
+      "name": "mention_only_counts_its_unread_mentions",
+      "input": {"archived": false, "muted": false, "mention_only": true, "unread": 5, "mentions": 1},
+      "expect": {"weight": 1}
+    }
+  ]
+}
