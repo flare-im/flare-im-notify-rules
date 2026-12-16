@@ -64,7 +64,7 @@ impl Ladder {
     }
 
     /// 升一档，封顶。
-    pub(crate) fn up(&self, level: u8) -> u8 {
+    pub fn up(&self, level: u8) -> u8 {
         level.saturating_add(1).min(self.top())
     }
 
@@ -72,7 +72,7 @@ impl Ladder {
     ///
     /// 逐档扣减而不是一次跳回 0：刚停下来的刷屏会话再来消息时仍然收得紧，
     /// 安静得足够久才完全放开。
-    pub(crate) fn down_after_idle(&self, level: u8, idle_ms: i64) -> u8 {
+    pub fn down_after_idle(&self, level: u8, idle_ms: i64) -> u8 {
         let mut level = level.min(self.top());
         let mut rest = idle_ms;
         while level > 0 {
