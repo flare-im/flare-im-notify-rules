@@ -12,10 +12,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use flare_im_notify_rules::{
-    Admitted, AlertClass, ConversationKind, ConversationPrefs, ConversationTag, DecideInput,
-    Decision, DeviceState, DueAction, Gate, GateConfig, GateInput, Ladder, Mentioned, MinuteOfWeek,
-    MultiDevicePolicy, PreviewMode, QuietHours, ReadOutcome, SlotAction, SlotState, Tier,
-    UserPrefs, decide,
+    Admitted, AlertClass, BadgeInput, ConversationKind, ConversationPrefs, ConversationTag,
+    DecideInput, Decision, DeviceState, DueAction, Gate, GateConfig, GateInput, Ladder, Mentioned,
+    MinuteOfWeek, MultiDevicePolicy, PreviewMode, QuietHours, ReadOutcome, SlotAction, SlotState,
+    Tier, UserPrefs, badge_weight, counts_toward_badge, decide,
 };
 use serde_json::{Map, Value, json};
 
@@ -260,6 +260,61 @@ fn decide_vectors() {
     }
     if write {
         save("decide.json", &vectors);
+    }
+}
+
+// ------------------------------------------------------------------------------------- badge
+
+/// `badge.json` 的期望是按口径手写的，不回写：规则改了口径就该先改向量。
+#[test]
+fn badge_vectors() {
+    let vectors = load("badge.json");
+    assert_eq!(vectors["format"], 1);
+    let cases = vectors["cases"].as_array().expect("cases");
+    assert!(!cases.is_empty());
+    for case in cases {
+        let name = str_of(case, "name");
+        let input = &case["input"];
+        let members: u32 = input
+            .get("group_members")
+            .map_or(0, |_| small(input, "group_members"));
+        let kind = if members > 0 {
+            ConversationKind::Group
+        } else {
+            ConversationKind::Direct
+        };
+        let notify_all = input
+            .get("notify_all")
+            .is_some_and(|_| bool_of(input, "notify_all"));
+        let prefs = ConversationPrefs {
+            muted: bool_of(input, "muted"),
+            mention_only: bool_of(input, "mention_only"),
+        }
+        .with_large_group(kind, members, notify_all);
+        let archived = bool_of(input, "archived");
+        let weight = badge_weight(&BadgeInput {
+            archived,
+            prefs,
+            unread: small(input, "unread"),
+            mentions: small(input, "mentions"),
+        });
+        let expect = &case["expect"];
+        assert_eq!(
+            i64::from(weight),
+            i64_of(expect, "weight"),
+            "badge weight `{name}`"
+        );
+        let counts = &expect["counts"];
+        assert_eq!(
+            counts_toward_badge(archived, prefs, true),
+            bool_of(counts, "mention"),
+            "mention counts `{name}`"
+        );
+        assert_eq!(
+            counts_toward_badge(archived, prefs, false),
+            bool_of(counts, "plain"),
+            "plain counts `{name}`"
+        );
     }
 }
 

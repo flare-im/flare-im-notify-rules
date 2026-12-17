@@ -43,13 +43,33 @@ pub enum ConversationKind {
     Group,
 }
 
+/// 群成员多于这个数、又没开「全部消息通知」时，按「仅 @我」提示和计角标。
+pub const LARGE_GROUP_MEMBERS: u32 = 1_000;
+
 /// 接收者对这个会话的偏好。默认值即偏好查询失败时的放行取值。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct ConversationPrefs {
-    /// 会话免打扰：只有 `urgent` 还会提示。
+    /// 会话免打扰：只有 `urgent` 和点名还会提示，点名只静默送达。
     pub muted: bool,
     /// 仅 @我：没点名的消息不提示。
     pub mention_only: bool,
+}
+
+impl ConversationPrefs {
+    /// 并进超大群：成员多于 [`LARGE_GROUP_MEMBERS`] 的群没开「全部消息通知」时也是「仅 @我」。
+    pub const fn with_large_group(
+        self,
+        kind: ConversationKind,
+        members: u32,
+        notify_all: bool,
+    ) -> Self {
+        let large =
+            matches!(kind, ConversationKind::Group) && members > LARGE_GROUP_MEMBERS && !notify_all;
+        Self {
+            mention_only: self.mention_only || large,
+            ..self
+        }
+    }
 }
 
 /// 勿扰时段，按设备当地时间计算。

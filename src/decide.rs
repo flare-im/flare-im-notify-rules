@@ -99,7 +99,7 @@ impl Decision {
 /// 按决策顺序给出处置。
 ///
 /// 1. 等级 `none`，或本人发出：不提示。
-/// 2. 会话免打扰：`urgent` 作为优先候选，其余不提示。
+/// 2. 会话免打扰：`urgent` 作为优先候选，点名静默送达，其余不提示。
 /// 3. 会话仅 @我 且没点名：不提示。解析不出是否点名按点名处理；`urgent` 不受这一条限制，
 ///    否则「仅 @我」反而比免打扰更严。
 /// 4. 勿扰时段：`urgent`、以及设置放行时的点名，作为优先候选；其余静默送达。
@@ -126,6 +126,9 @@ pub fn decide(input: &DecideInput) -> Decision {
     if muted {
         return if urgent {
             Decision::Candidate { priority: true }
+        } else if mention {
+            // 点名照样计进角标，通知栏里也要看得到它，只是不响。
+            Decision::Quiet
         } else {
             Decision::Drop
         };
@@ -232,18 +235,29 @@ mod tests {
     }
 
     #[test]
-    fn muted_lets_only_urgent_through() {
+    fn muted_rings_only_for_urgent_and_shows_mentions_quietly() {
         let muted = ConversationPrefs {
             muted: true,
             mention_only: false,
         };
-        for class in [AlertClass::Silent, AlertClass::Normal, AlertClass::Mention] {
+        for class in [AlertClass::Silent, AlertClass::Normal] {
             let case = DecideInput {
                 conversation: muted,
                 ..input(class)
             };
             assert_eq!(decide(&case), Decision::Drop, "{class:?}");
         }
+        let mention = DecideInput {
+            conversation: muted,
+            ..input(AlertClass::Mention)
+        };
+        assert_eq!(decide(&mention), Decision::Quiet);
+        let named = DecideInput {
+            conversation: muted,
+            mentioned: Mentioned::Yes,
+            ..input(AlertClass::Normal)
+        };
+        assert_eq!(decide(&named), Decision::Quiet);
         let urgent = DecideInput {
             conversation: muted,
             other_device_attentive: true,

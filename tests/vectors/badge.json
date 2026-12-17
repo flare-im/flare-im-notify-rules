@@ -1,46 +1,61 @@
 {
   "format": 1,
-  "note": "Badge weight vectors: what one conversation adds to the app icon badge (archived 0; muted or mention-only: unread mentions; otherwise every unread). Hand-written expectations, not generated. The server gate and the engine unread total replay them and must agree; the rules-side badge_weight lands in B4.",
+  "note": "Badge vectors: what one conversation adds to the app icon badge (archived 0; muted, mention-only or a large group without notify-all: unread mentions; otherwise every unread). Hand-written expectations, not generated. `weight` is the conversation's contribution (engine sum); `counts` says whether one new mention / one plain message adds to it (server per message). The rules crate, the server gate and the engine unread total replay them and must agree.",
   "cases": [
     {
       "name": "plain_conversation_counts_every_unread",
       "input": {"archived": false, "muted": false, "mention_only": false, "unread": 3, "mentions": 0},
-      "expect": {"weight": 3}
+      "expect": {"weight": 3, "counts": {"mention": true, "plain": true}}
     },
     {
       "name": "plain_conversation_counts_mentions_once",
       "input": {"archived": false, "muted": false, "mention_only": false, "unread": 3, "mentions": 1},
-      "expect": {"weight": 3}
+      "expect": {"weight": 3, "counts": {"mention": true, "plain": true}}
     },
     {
       "name": "read_conversation_counts_nothing",
       "input": {"archived": false, "muted": false, "mention_only": false, "unread": 0, "mentions": 0},
-      "expect": {"weight": 0}
+      "expect": {"weight": 0, "counts": {"mention": true, "plain": true}}
     },
     {
       "name": "archived_counts_nothing",
       "input": {"archived": true, "muted": false, "mention_only": false, "unread": 3, "mentions": 1},
-      "expect": {"weight": 0}
+      "expect": {"weight": 0, "counts": {"mention": false, "plain": false}}
     },
     {
       "name": "muted_without_mentions_counts_nothing",
       "input": {"archived": false, "muted": true, "mention_only": false, "unread": 4, "mentions": 0},
-      "expect": {"weight": 0}
+      "expect": {"weight": 0, "counts": {"mention": true, "plain": false}}
     },
     {
       "name": "muted_counts_its_unread_mentions",
       "input": {"archived": false, "muted": true, "mention_only": false, "unread": 4, "mentions": 2},
-      "expect": {"weight": 2}
+      "expect": {"weight": 2, "counts": {"mention": true, "plain": false}}
     },
     {
       "name": "mention_only_without_mentions_counts_nothing",
       "input": {"archived": false, "muted": false, "mention_only": true, "unread": 5, "mentions": 0},
-      "expect": {"weight": 0}
+      "expect": {"weight": 0, "counts": {"mention": true, "plain": false}}
     },
     {
       "name": "mention_only_counts_its_unread_mentions",
       "input": {"archived": false, "muted": false, "mention_only": true, "unread": 5, "mentions": 1},
-      "expect": {"weight": 1}
+      "expect": {"weight": 1, "counts": {"mention": true, "plain": false}}
+    },
+    {
+      "name": "large_group_counts_only_mentions",
+      "input": {"archived": false, "muted": false, "mention_only": false, "group_members": 1500, "notify_all": false, "unread": 6, "mentions": 1},
+      "expect": {"weight": 1, "counts": {"mention": true, "plain": false}}
+    },
+    {
+      "name": "large_group_with_notify_all_counts_every_unread",
+      "input": {"archived": false, "muted": false, "mention_only": false, "group_members": 1500, "notify_all": true, "unread": 6, "mentions": 1},
+      "expect": {"weight": 6, "counts": {"mention": true, "plain": true}}
+    },
+    {
+      "name": "group_at_the_threshold_counts_every_unread",
+      "input": {"archived": false, "muted": false, "mention_only": false, "group_members": 1000, "notify_all": false, "unread": 6, "mentions": 1},
+      "expect": {"weight": 6, "counts": {"mention": true, "plain": true}}
     }
   ]
 }

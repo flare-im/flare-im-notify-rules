@@ -51,6 +51,7 @@
 
 extern crate alloc;
 
+mod badge;
 mod config;
 mod decide;
 mod gate;
@@ -60,6 +61,7 @@ mod state;
 pub mod text;
 mod time;
 
+pub use badge::{BadgeInput, badge_weight, counts_toward_badge};
 pub use config::{ConfigError, GateConfig};
 pub use decide::{DecideInput, Decision, MULTI_DEVICE_DELAY_MS, Tier, decide};
 pub use gate::{
@@ -68,8 +70,8 @@ pub use gate::{
 };
 pub use ladder::Ladder;
 pub use prefs::{
-    AlertClass, ConversationKind, ConversationPrefs, Mentioned, MultiDevicePolicy, PreviewMode,
-    QuietHours, UserPrefs,
+    AlertClass, ConversationKind, ConversationPrefs, LARGE_GROUP_MEMBERS, Mentioned,
+    MultiDevicePolicy, PreviewMode, QuietHours, UserPrefs,
 };
 pub use state::{DEVICE_STATE_LEN, DecodeError, DeviceState, SLOT_STATE_LEN, SlotState};
 pub use time::MinuteOfWeek;

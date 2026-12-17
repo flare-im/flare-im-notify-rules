@@ -133,7 +133,7 @@
       "expect": {"decision": "drop"}
     },
     {
-      "name": "muted_drops_mention",
+      "name": "muted_delivers_mention_quietly",
       "input": {
         "class": "mention",
         "mentioned": "no",
@@ -143,7 +143,20 @@
         "local_time": null,
         "other_device_attentive": false
       },
-      "expect": {"decision": "drop"}
+      "expect": {"decision": "quiet"}
+    },
+    {
+      "name": "muted_delivers_named_normal_quietly",
+      "input": {
+        "class": "normal",
+        "mentioned": "yes",
+        "from_self": false,
+        "conversation": {"muted": true, "mention_only": false},
+        "user": {"quiet_hours": null, "preview": "full", "multi_device": "delay"},
+        "local_time": null,
+        "other_device_attentive": false
+      },
+      "expect": {"decision": "quiet"}
     },
     {
       "name": "muted_drops_silent",
