@@ -170,7 +170,7 @@ pub struct UserPrefs {
     pub preview: PreviewMode,
     /// 多端策略。
     pub multi_device: MultiDevicePolicy,
-    /// 允许有声提醒使用系统默认声音。
+    /// 允许有声提醒播放提示音。
     pub sound: bool,
     /// 允许有声等级的提醒振动，与声音开关独立。
     pub vibration: bool,
@@ -196,6 +196,33 @@ impl UserPrefs {
         let quiet = self.quiet_hours?;
         let at = local_time?;
         quiet.contains(at).then_some(quiet)
+    }
+}
+
+/// 一次系统通知发出的声振效果，由闸门响铃许可与用户偏好合并得到。
+///
+/// 推送服务端与客户端引擎共用，避免两边各自叠加 `loud && user.sound` / `loud && user.vibration`。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct AlertEffects {
+    /// 是否播放提示音。
+    pub sound: bool,
+    /// 是否触发振动。
+    pub vibration: bool,
+}
+
+impl AlertEffects {
+    /// 无声无振。
+    pub const SILENT: Self = Self {
+        sound: false,
+        vibration: false,
+    };
+
+    /// 将闸门是否允许响铃（`loud`）与用户偏好合并为最终声振效果。
+    pub const fn resolve(loud: bool, user: &UserPrefs) -> Self {
+        Self {
+            sound: loud && user.sound,
+            vibration: loud && user.vibration,
+        }
     }
 }
 
@@ -305,5 +332,50 @@ mod tests {
         assert!(!conversation.muted && !conversation.mention_only);
         assert_eq!(AlertClass::default(), AlertClass::Normal);
         assert_eq!(Mentioned::default(), Mentioned::No);
+    }
+
+    #[test]
+    fn alert_effects_combine_loud_permission_with_user_preferences() {
+        let defaults = UserPrefs::default();
+        assert_eq!(
+            AlertEffects::resolve(true, &defaults),
+            AlertEffects {
+                sound: true,
+                vibration: true,
+            }
+        );
+        assert_eq!(AlertEffects::resolve(false, &defaults), AlertEffects::SILENT);
+
+        let no_sound = UserPrefs {
+            sound: false,
+            ..defaults
+        };
+        assert_eq!(
+            AlertEffects::resolve(true, &no_sound),
+            AlertEffects {
+                sound: false,
+                vibration: true,
+            }
+        );
+
+        let no_vibration = UserPrefs {
+            vibration: false,
+            ..defaults
+        };
+        assert_eq!(
+            AlertEffects::resolve(true, &no_vibration),
+            AlertEffects {
+                sound: true,
+                vibration: false,
+            }
+        );
+
+        let muted = UserPrefs {
+            sound: false,
+            vibration: false,
+            ..defaults
+        };
+        assert_eq!(AlertEffects::resolve(true, &muted), AlertEffects::SILENT);
+        assert_eq!(AlertEffects::resolve(false, &muted), AlertEffects::SILENT);
     }
 }

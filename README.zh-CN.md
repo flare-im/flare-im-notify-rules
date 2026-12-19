@@ -45,6 +45,7 @@ if let Some(tier) = decision.tier() {
 | `Gate::on_read(now_ms, &mut SlotState, &DeviceState) -> ReadOutcome` | 会话在任一处被读：关闭槽位；`clear` 表示这台设备要不要发清除修正，`cancel_tail` 表示可以移除登记的尾部刷新。 |
 | `Gate::on_active(&mut DeviceState)` | 设备回到 `Active`：它的全部槽位作废，退出摘要模式。 |
 | `fail_open(Tier) -> SlotAction` | 状态读不到或写不回：按会话第一条处理（档位不是 Quiet 就响铃）。 |
+| `AlertEffects::resolve(loud, &UserPrefs) -> AlertEffects` | 合并闸门响铃许可与用户 `sound` / `vibration` 偏好（默认均为开启）。 |
 | `GateConfig` / `GateConfig::validate` | 参数（见下）；应用覆盖值先校验再用。 |
 | `SlotState`、`DeviceState` | 持久化状态，`encode() -> [u8; N]`、`decode(&[u8])`，`version` 公开。 |
 | `MinuteOfWeek` | 设备当地时间（周一 00:00 为 0），由 `from_utc_ms(utc_ms, offset_minutes)` 或 `from_local_ms` 得到。 |

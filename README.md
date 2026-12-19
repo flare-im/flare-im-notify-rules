@@ -48,6 +48,7 @@ if let Some(tier) = decision.tier() {
 | `Gate::on_read(now_ms, &mut SlotState, &DeviceState) -> ReadOutcome` | The conversation was read anywhere: closes the slot; `clear` says whether this device needs a clear correction, `cancel_tail` whether a scheduled tail can be removed. |
 | `Gate::on_active(&mut DeviceState)` | The device is `Active` again: all its slots become stale, digest mode ends. |
 | `fail_open(Tier) -> SlotAction` | State unreadable or not writable: treat the message as a conversation's first (rings unless the tier is Quiet). |
+| `AlertEffects::resolve(loud, &UserPrefs) -> AlertEffects` | Combine the gate's loud permission with `UserPrefs::{sound, vibration}` (both default to `true`). |
 | `badge_weight(&BadgeInput) -> u32`, `counts_toward_badge(archived, ConversationPrefs, mention) -> bool` | Badge rules (below): what one conversation adds to the app icon badge, and whether one new message adds to it. The engine sums the first, the push server adds by the second. |
 | `ConversationPrefs::with_large_group(kind, members, notify_all)` | A group with more than `LARGE_GROUP_MEMBERS` (1000) members and no notify-all is mention-only, for alerts and the badge. |
 | `GateConfig` / `GateConfig::validate` | Parameters (below); validate app overrides before use. |

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "note": "AlertEffects vectors: combining the gate's loud permission with UserPrefs.sound and UserPrefs.vibration. Default UserPrefs enables both sound and vibration.",
+  "cases": [
+    {
+      "name": "loud_with_default_prefs_plays_sound_and_vibrates",
+      "input": {"loud": true, "sound": true, "vibration": true},
+      "expect": {"sound": true, "vibration": true}
+    },
+    {
+      "name": "quiet_with_default_prefs_is_silent",
+      "input": {"loud": false, "sound": true, "vibration": true},
+      "expect": {"sound": false, "vibration": false}
+    },
+    {
+      "name": "loud_with_sound_off_only_vibrates",
+      "input": {"loud": true, "sound": false, "vibration": true},
+      "expect": {"sound": false, "vibration": true}
+    },
+    {
+      "name": "loud_with_vibration_off_only_plays_sound",
+      "input": {"loud": true, "sound": true, "vibration": false},
+      "expect": {"sound": true, "vibration": false}
+    },
+    {
+      "name": "loud_with_both_off_is_silent",
+      "input": {"loud": true, "sound": false, "vibration": false},
+      "expect": {"sound": false, "vibration": false}
+    },
+    {
+      "name": "quiet_with_both_off_is_silent",
+      "input": {"loud": false, "sound": false, "vibration": false},
+      "expect": {"sound": false, "vibration": false}
+    }
+  ]
+}

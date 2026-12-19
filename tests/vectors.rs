@@ -12,10 +12,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use flare_im_notify_rules::{
-    Admitted, AlertClass, BadgeInput, ConversationKind, ConversationPrefs, ConversationTag,
-    DecideInput, Decision, DeviceState, DueAction, Gate, GateConfig, GateInput, Ladder, Mentioned,
-    MinuteOfWeek, MultiDevicePolicy, PreviewMode, QuietHours, ReadOutcome, SlotAction, SlotState,
-    Tier, UserPrefs, badge_weight, counts_toward_badge, decide,
+    Admitted, AlertClass, AlertEffects, BadgeInput, ConversationKind, ConversationPrefs,
+    ConversationTag, DecideInput, Decision, DeviceState, DueAction, Gate, GateConfig, GateInput,
+    Ladder, Mentioned, MinuteOfWeek, MultiDevicePolicy, PreviewMode, QuietHours, ReadOutcome,
+    SlotAction, SlotState, Tier, UserPrefs, badge_weight, counts_toward_badge, decide,
 };
 use serde_json::{Map, Value, json};
 
@@ -314,6 +314,34 @@ fn badge_vectors() {
             counts_toward_badge(archived, prefs, false),
             bool_of(counts, "plain"),
             "plain counts `{name}`"
+        );
+    }
+}
+
+// ----------------------------------------------------------------------------------- effects
+
+/// `effects.json` 的期望是手写的：验证 `AlertEffects::resolve` 叠加闸门响铃许可与用户偏好。
+#[test]
+fn effects_vectors() {
+    let vectors = load("effects.json");
+    assert_eq!(vectors["format"], 1);
+    let cases = vectors["cases"].as_array().expect("cases");
+    assert!(!cases.is_empty());
+    for case in cases {
+        let name = str_of(case, "name");
+        let input = &case["input"];
+        let user = UserPrefs {
+            sound: bool_of(input, "sound"),
+            vibration: bool_of(input, "vibration"),
+            ..UserPrefs::default()
+        };
+        let got = AlertEffects::resolve(bool_of(input, "loud"), &user);
+        let expect = &case["expect"];
+        assert_eq!(got.sound, bool_of(expect, "sound"), "effects sound `{name}`");
+        assert_eq!(
+            got.vibration,
+            bool_of(expect, "vibration"),
+            "effects vibration `{name}`"
         );
     }
 }

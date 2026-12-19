@@ -70,7 +70,7 @@ pub use gate::{
 };
 pub use ladder::Ladder;
 pub use prefs::{
-    AlertClass, ConversationKind, ConversationPrefs, LARGE_GROUP_MEMBERS, Mentioned,
+    AlertClass, AlertEffects, ConversationKind, ConversationPrefs, LARGE_GROUP_MEMBERS, Mentioned,
     MultiDevicePolicy, PreviewMode, QuietHours, UserPrefs,
 };
 pub use state::{DEVICE_STATE_LEN, DecodeError, DeviceState, SLOT_STATE_LEN, SlotState};
